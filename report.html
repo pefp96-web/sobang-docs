@@ -72,6 +72,7 @@ button.main{background:#b71c1c;font-weight:bold}
 <button class="main" onclick="openDoc(done11(),'done11')">이행완료 보고서(별지 제11호)+전후 사진 만들기</button>
 </section>
 <section>
+<div id="proBox" style="border:2px dashed #2e7d32;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;background:#f1f8e9"><b>정식본 이용 코드</b> (보고서 워터마크 없음, 크몽 주문 시 메시지로 받음): <input id="proCode" placeholder="RP-XXXX-XXXX" style="width:150px;padding:4px" autocomplete="off"> <button type="button" id="proBtn" style="padding:4px 10px">등록</button> <span id="proMsg" style="color:#2e7d32;font-weight:bold"></span><br><small style="color:#555">무료 체험본은 보고서에 '무료 체험본' 워터마크가 들어갑니다. 코드는 이 기기 브라우저에만 저장됩니다.</small></div>
 <button class="main" onclick="makeReport()">보고서 초안 보기 / PDF로 저장</button>
 <button class="sub" onclick="if(confirm('입력한 내용을 모두 지울까요?')){localStorage.removeItem(KEY);location.reload()}">새 점검 시작(모두 지우기)</button>
 <p class="note">입력값과 사진은 이 기기 브라우저에만 저장되고 서버로 보내지 않습니다(방문·보고서 생성 횟수만 익명으로 셉니다). 'PDF로 저장'은 인쇄 화면에서 'PDF로 저장'을 고르세요.<br>
@@ -281,7 +282,8 @@ function done11(){ const R=S.이행||{}; const today=new Date().toISOString().sl
  const rows=CATL.map((c,i)=>{ const r=S.불량.filter(x=>catOf(x)===i); if(!r.length) return '<tr><td>'+c.replace(/불량$|고장$/,m=>m+'사항 수리')+'</td><td class="c">해당 없음</td></tr>'; return r.map((x,j)=>'<tr><td>'+(j===0?c+'사항 수리<br>':'')+'- '+esc((x.위치?x.위치+' ':'')+(x.완료내용||(x.조치권고?x.조치권고.replace(/ 후 재점검$| 후 재확인$/,' 완료'):'수리·교체 완료')))+'</td><td class="c">'+esc(x.완료일||'　')+'</td></tr>').join(''); }).join('');
  const photos=S.불량.map((x,i)=>'<table><tr><th style="width:60px">번호</th><td>'+(i+1)+' ('+esc(x.점검번호||'')+')</td><th>위치</th><td>'+esc(x.위치)+'</td></tr><tr><th>내용</th><td colspan="3">'+esc(x.불량내용)+' → '+esc(x.완료내용||x.조치권고||'')+'</td></tr></table><div class="pair"><div>'+(x.사진?'<img src="'+x.사진+'">':'이행 전 사진 없음')+'</div><div>'+(x.후사진?'<img src="'+x.후사진+'">':'이행 후 사진 없음')+'</div></div><div class="foot" style="display:flex"><span style="flex:1;text-align:center">이행 전</span><span style="flex:1;text-align:center">이행 후</span></div><br>').join('');
  return formHead('소방시설등의 자체점검 결과 이행완료 보고서','[별지 제11호서식]')+'<table>'+headRows()+'<tr><th rowspan="2">소방공사<br>업체</th><th>업체명(상호)</th><td>'+esc(R.업체명)+'</td><th>사업자번호</th><td>'+esc(R.업체번호)+'</td></tr><tr><th>대표이사</th><td>성명: '+esc(R.업체대표)+'<br>전화번호: '+esc(R.업체전화)+'</td><th>소재지</th><td>'+esc(R.업체소재지)+'</td></tr></table><table><tr><th colspan="2">이행완료 사항</th></tr><tr><th>이행조치 내용</th><th style="width:170px">이행조치 일자</th></tr>'+rows+'</table><p>「소방시설 설치 및 관리에 관한 법률」 제23조제4항 및 같은 법 시행규칙 제23조제6항에 따라 위와 같이 소방시설등의 수리ㆍ교체ㆍ정비에 대한 이행완료 보고서를 제출합니다.</p><div class="sign">'+today+'<br>관계인: '+esc(R.관계인)+' (서명 또는 인)</div><p>'+esc(R.소방서||'○○')+' 소방본부장ㆍ소방서장 귀하</p><div class="foot">첨부서류: 1. 이행계획 건별 이행 전ㆍ후 사진 증명자료 1부 2. 소방시설공사 계약서 1부. 이행을 완료한 날부터 10일 이내 제출(시행규칙 제23조제6항).</div></div><div class="page"><div class="draft">첨부 1 · 이행계획 건별 이행 전ㆍ후 사진 증명자료 (원본 사진만 사용)</div>'+photos+'</div></body></html>'; }
-function openDoc(html,key){ try{new Image().src='https://hits.sh/pefp96-web.github.io/sobang-docs/KEY.svg?t='+Date.now();}catch(e){} html=html.replace('</body>','<script>setTimeout(()=>print(),400)<\/script></body>'); const w=window.open('','_blank'); if(!w){location.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));return} w.document.open();w.document.write(html);w.document.close(); }
+function addWm(html){ if(window.__rpPro) return html; return html.replace('</body>','<style>.rpwm{position:fixed;top:42%;left:0;right:0;text-align:center;font-size:64px;font-weight:bold;color:rgba(198,40,40,.13);transform:rotate(-25deg);pointer-events:none;z-index:99}</style><div class="rpwm">무료 체험본 · 안전관리자노트</div></body>'); }
+function openDoc(html,key){ html=addWm(html); try{new Image().src='https://hits.sh/pefp96-web.github.io/sobang-docs/KEY.svg?t='+Date.now();}catch(e){} html=html.replace('</body>','<script>setTimeout(()=>print(),400)<\/script></body>'); const w=window.open('','_blank'); if(!w){location.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));return} w.document.open();w.document.write(html);w.document.close(); }
 function bindFollow(){ S.이행=S.이행||{}; for(const k of ['관계인','관계인전화','관리자','관리자전화','보고일','소방서','업체명','업체번호','업체대표','업체전화','업체소재지']){ const el=$('f_'+k); if(!el) continue; el.value=S.이행[k]||''; el.oninput=el.onchange=()=>{S.이행[k]=el.value;save()}; } }
 
 const KEY='sobang_report_v1';
@@ -356,11 +358,18 @@ function days(a,b){if(!a||!b)return'';return Math.round((new Date(b)-new Date(a)
 function makeReport(){
  try{new Image().src='https://hits.sh/pefp96-web.github.io/sobang-docs/report-pdf.svg?t='+Date.now();}catch(e){}
  const d={대상물:S.대상물,점검:{...S.점검,일수:days(S.점검.시작,S.점검.끝)},점검인력:S.점검인력,설비:S.설비.filter(e=>e.사용),불량:S.불량};
- const html=점검보고서_HTML(d).replace('</body>','<script>setTimeout(()=>print(),400)<\/script></body>');
+ const html=addWm(점검보고서_HTML(d)).replace('</body>','<script>setTimeout(()=>print(),400)<\/script></body>');
  const w=window.open('','_blank');
  if(!w){const b=new Blob([html],{type:'text/html'});location.href=URL.createObjectURL(b);return}
  w.document.open();w.document.write(html);w.document.close();
 }
 bindTop();bindFollow();renderPeople();renderEqs();renderDefects();
 try{new Image().src='https://hits.sh/pefp96-web.github.io/sobang-docs/report-visit.svg?t='+Date.now();}catch(e){}
-</script></body></html>
+</script>
+<script>/* 정식본 이용 코드 */(function(){const H=["b8ace98bc580ad50b8d72def428e00435a029152473daf92fd840541944eb139","b90cbfcb5a3a5da82bb738e660905fbf07f848dc89750668bc9ef8b4ab9e5ed3","7d70a8d423575ee480788ba2b7925777daa173fc5555d365d4fc15365fe172ca","1dada663bcb3f973fb8168ca15a260692ea65a5b8b4353635970b1ba2faebd3a","0de2b7a50270fbf8f20ec3f3ecabc3d3781c8772bf7f38ba9a003f2d7dc744db","8223a2af45c82b7791423d71423f60e8b140b12af52db5bf2a52e192efcf9986","3add924df5bb4a14d920c69b8d358840c31e01b5dd6cfcbb45f627092193733f","818dd1932c8cad8cce50b03fa6c31f7c0e5aecef1920126e9724fde6812aa981","be326340f596c5c571ff1c4f649bd72107ea9696abd5e2c5e9b0f14119b8b0bf","caf7ad5f59d4be3ad29716a3c1c82795f084e732b2769a30fc5a57958ea8ec34","953f117884eb0dfe3eb0f5ae6fd28c08c1803874b68a1406dd85f234d4cfee74","1f5bb4e18d288b16092f2e1ada16138e718171aecf76dfd6c6af1c1beefafbea","8544a4d7d15cd88130399d48f6b48413a0897f791136af0350780b2a8335372f","e338455ac537d48bf6f1e5eb1e28f16aa832cec05ea1e24536ef538db4c01531","bc9dd8c5228f77d5709dfc8b90b624ce94011f1ec77fe21c431f17b013b41305","4a2a529fa8d2636a2039e06444fbdbb501aa3295d5ace274bb6d6f68e6b81224","6d115277bee14456dc91d8c4bd9941a12d927de85e6d7540d628c39f7647764c","eafbfd7fea1d99adc6a0e86ced2d68ab5bece0a5532f7479a81e7c0d5789c63b","2c09612ca04de75e0330b6c042877d335896e31835981d32a2ccbfc079cc7afe","befb0d422bfee85928bda50c878a32b447b4470615b22ffa435bb7cc57707a3b"],K='reportPro',m=document.getElementById('proMsg'),inp=document.getElementById('proCode');
+async function h(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('rp26|'+s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function on(){window.__rpPro=true;m.style.color='#2e7d32';m.textContent='정식본 사용 중(워터마크 없음)';inp.style.display='none';document.getElementById('proBtn').style.display='none'}
+async function chk(c,quiet){c=(c||'').trim().toUpperCase();if(!c)return;if(H.includes(await h(c))){localStorage.setItem(K,c);on()}else if(!quiet){m.style.color='#c62828';m.textContent='코드를 다시 확인해 주세요'}}
+document.getElementById('proBtn').onclick=()=>chk(inp.value);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chk(inp.value)}});
+chk(new URLSearchParams(location.search).get('code')||localStorage.getItem(K),true);})();</script>
+</body></html>
