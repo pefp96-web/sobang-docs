@@ -1,0 +1,47 @@
+/* 안전관리자노트 공통 디자인 체계 v1 (2026-12-03) - 생성기·점검 보고서·위험성평가 공통
+   기준: ui-ux-pro-max design-system(Minimalism & Swiss, 남색 신뢰 톤), 대비 4.5:1, 누르는 곳 44px, 본문 16px·줄간격 1.5 */
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+:root{
+  --c-primary:#1E3A5F;--c-on-primary:#FFFFFF;--c-secondary:#2563EB;--c-accent:#15803D;
+  --c-bg:#F8FAFC;--c-fg:#0F172A;--c-card:#FFFFFF;--c-muted:#E9EEF5;--c-muted-fg:#475569;
+  --c-border:#CBD5E1;--c-danger:#B91C1C;--c-warn-bg:#FFF7ED;--c-warn-bd:#F59E0B;
+  --r:10px;--sp:12px;--font:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",-apple-system,sans-serif;
+}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font)!important;background:var(--c-bg)!important;color:var(--c-fg)!important;font-size:16px;line-height:1.5}
+body,main{overflow-x:hidden}
+header{background:var(--c-primary)!important;color:var(--c-on-primary)!important;padding:16px 20px!important;border-bottom:4px solid var(--c-danger)}
+header h1{font-size:20px!important;font-weight:700;letter-spacing:-.01em;margin:0}
+header p{font-size:14px!important;opacity:1!important;color:#DCE4EE!important;margin:4px 0 0}
+.ds-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ds-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+.ds-nav a[aria-current="page"]{background:#fff;color:var(--c-primary);border-color:#fff}
+.ds-nav a:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+main{max-width:880px!important;padding:16px!important;box-sizing:border-box}
+main section{background:var(--c-card)!important;border:1px solid var(--c-border);border-radius:var(--r)!important;padding:18px!important;box-shadow:0 1px 2px rgba(15,23,42,.06)!important}
+main h2{font-size:18px!important;font-weight:700;color:var(--c-fg)}
+main label{font-size:15px!important;font-weight:600!important;color:var(--c-fg)!important}
+main input,main select,main textarea{font-family:inherit;font-size:16px!important;min-height:44px;padding:10px 12px!important;border:1px solid var(--c-border)!important;border-radius:8px!important;background:#fff;color:var(--c-fg);box-sizing:border-box}
+main input[type=checkbox],main input[type=radio]{min-height:0;width:20px!important;height:20px;accent-color:var(--c-primary)}
+main input:focus-visible,main select:focus-visible,main textarea:focus-visible{outline:3px solid #93C5FD;outline-offset:1px;border-color:var(--c-primary)!important}
+main button,#doc .tool button{font-family:inherit;min-height:44px;font-size:16px!important;font-weight:600;border-radius:8px!important;cursor:pointer;transition:background-color .2s,box-shadow .2s;background:var(--c-primary);color:var(--c-on-primary)}
+main button:hover{filter:brightness(1.08)}
+main button:focus-visible,#doc .tool button:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}
+main button.main,main .next,#doc .tool button{background:var(--c-primary)!important;color:#fff!important}
+main button.sub,main .prev,#doc .tool .back{background:var(--c-muted)!important;color:var(--c-fg)!important;border:1px solid var(--c-border)!important}
+main .act button{background:#334155!important;color:#fff!important}
+main .item .del{background:#fff!important;color:var(--c-danger)!important;border:1px solid var(--c-danger)!important}
+.steps button{min-height:44px;font-size:14px!important;background:var(--c-muted)!important;color:var(--c-fg)!important}
+.steps button.on{background:var(--c-primary)!important;color:#fff!important}
+.steps button.done{background:#DBEAFE!important;color:var(--c-primary)!important}
+.chk label{min-height:44px;font-weight:500!important;background:#fff!important;border-color:var(--c-border)!important}
+.note,.law{font-size:14px!important;color:var(--c-muted-fg)!important;line-height:1.6}
+.err{color:var(--c-danger)!important;font-size:14px!important}
+.warn{border:1px solid var(--c-danger)!important;border-left:4px solid var(--c-danger)!important;background:#FEF2F2;color:#7F1D1D!important;font-size:14px!important;padding:10px 12px!important}
+.grade{background:var(--c-warn-bg)!important;border-color:var(--c-warn-bd)!important}
+.item{border-color:var(--c-border)!important;background:#F8FAFC!important}
+.eq span,.hz span{font-size:15px!important}
+label .req{color:var(--c-danger)!important}
+@media (max-width:600px){header{padding:14px 16px!important}header h1{font-size:18px!important}main{padding:12px!important}main section{padding:14px!important}.row{flex-wrap:wrap}.steps{flex-wrap:wrap}.steps button{flex:1 1 30%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{header,.ds-nav{display:none!important}body{background:#fff!important}}
