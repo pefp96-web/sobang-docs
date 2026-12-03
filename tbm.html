@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TBM 일지 작성기 (작업 전 안전점검회의) | 안전관리자노트</title>
+<meta name="description" content="작업 전 안전점검회의(TBM) 일지를 폰에서 바로 작성. 위험성평가 결과 불러오기, 위험요인·대책 추천, 건강상태 확인, 참석자 서명, PDF 인쇄. 프로그램 초안 도구.">
+<style>
+body{margin:0}main{margin:auto}section{margin-bottom:12px}
+h2{margin:0 0 8px}label{display:block;margin:10px 0 4px}
+input,select,textarea{width:100%}textarea{min-height:88px}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+button{padding:10px 14px;border:0;width:100%;margin-top:8px}
+.item{border:1px solid;border-radius:8px;padding:12px;margin-top:10px}
+.hz{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.hz span{flex:1}
+.ppe{display:flex;flex-wrap:wrap;gap:8px}.ppe label{display:inline-flex;align-items:center;gap:8px;margin:0;min-height:44px;padding:0 12px;border:1px solid #CBD5E1;border-radius:999px;background:#fff;font-weight:500!important}
+.pp{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}.pp .full{grid-column:1/-1}
+.sig{height:44px;border:1px dashed #94A3B8;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff}.sig img{max-height:40px}
+.warn{padding:10px;border-radius:8px}
+#sigDlg{border:0;border-radius:12px;padding:16px;max-width:96vw}#sigDlg canvas{border:1px solid #CBD5E1;border-radius:8px;touch-action:none;background:#fff;display:block;width:100%;max-width:520px;height:200px}
+.btns{display:flex;gap:8px}.btns button{flex:1}
+</style>
+<link rel="stylesheet" href="ds.css?v=1"></head><body>
+<header><h1>TBM 일지 작성기</h1><p>작업 전 안전점검회의(TBM) 기록을 폰에서 바로 씁니다. 위험성평가 결과 불러오기 · 위험요인 추천 · 참석자 서명 · PDF</p><nav class="ds-nav" aria-label="안전관리자노트 도구"><a href="./">소방계획서 작성기</a><a href="report.html">점검 보고서 초안</a><a href="risk.html">위험성평가 초안</a><a href="tbm.html" aria-current="page">TBM 일지</a></nav></header>
+<main>
+<div class="warn">초안 도구입니다. 회의 내용·위험요인·조치는 TBM 리더(관리감독자)와 작업자가 현장에서 확인해 확정하세요. 입력값은 이 기기에만 저장되고 서버로 보내지 않습니다.</div>
+<section><h2>1. 회의 정보</h2>
+<label for="m_site">사업장·현장명</label><input id="m_site" autocomplete="organization">
+<div class="row"><div><label for="m_date">날짜</label><input id="m_date" type="date"></div><div><label for="m_time">시작 시각</label><input id="m_time" type="time"></div></div>
+<div class="row"><div><label for="m_place">장소</label><input id="m_place" placeholder="예: 2동 출입구 앞"></div><div><label for="m_leader">TBM 리더(관리감독자)</label><input id="m_leader"></div></div>
+<label for="m_task">오늘 작업(공정)</label><input id="m_task" placeholder="예: 지게차 상하차, 선반 정리">
+<label for="m_desc">작업 내용·물량·범위(말하듯이)</label><textarea id="m_desc" placeholder="예: 오전 11톤 차량 2대 하역, 사다리로 3단 선반 적재"></textarea>
+<p class="note" id="riskInfo"></p>
+<div class="btns"><button type="button" class="sub" onclick="loadRisk()">위험성평가 결과 불러오기</button><button type="button" class="sub" onclick="suggest()">위험요인 추천</button></div>
+</section>
+<section><h2>2. 위험요인과 대책 (전달 내용)</h2><p class="note">맞는 것만 체크하세요. 가이드는 핵심 메시지를 2~3개로 줄여 전달하라고 권합니다.</p>
+<div id="hz"></div><button type="button" class="sub" onclick="addHz()">+ 직접 추가</button>
+<label for="m_one">중점 위험요인(One point)</label><input id="m_one" placeholder="예: 사다리 2단 이상 오르면 2인 1조">
+<label for="m_call">복창 구호</label><input id="m_call" placeholder="예: 2인 1조 좋아! 안전대 좋아!">
+<label>필요한 보호구</label><div class="ppe" id="ppe"></div>
+<label for="m_case">최근 사고·아차사고 사례(선택)</label><textarea id="m_case"></textarea>
+</section>
+<section><h2>3. 참석자 확인</h2><p class="note">건강상태는 본인 답을 기록하는 칸입니다(음주·발열·약물 등 이상 유무). 이상이 있으면 TBM 리더가 작업 배치를 정합니다. 참석 권장 인원은 20명 이내입니다.</p>
+<div id="pp"></div><button type="button" class="sub" onclick="addP()">+ 참석자 추가</button>
+<label for="m_absent">불참자와 별도 전달 여부</label><input id="m_absent" placeholder="예: 김OO 오후 출근, 12시 별도 전달">
+</section>
+<section><h2>4. 환류 (질문·제안과 조치)</h2>
+<label for="m_q">작업자 질문·불만·제안</label><textarea id="m_q"></textarea>
+<label for="m_act">조치 결과·피드백</label><textarea id="m_act"></textarea>
+</section>
+<section id="tbBox"><h2>정식본 이용 코드</h2><p class="note">무료로 모든 입력 기능을 써 볼 수 있고, 결과물에는 '무료 체험본' 워터마크가 찍힙니다. 정식본 코드를 넣으면 워터마크가 빠지고 <b>화면 손가락 서명</b>, <b>엑셀 내려받기</b>, <b>날짜별 일지 보관함</b>이 열립니다. 코드는 크몽 판매자 '안전관리자노트'에서 구입할 수 있습니다.</p>
+<label for="tbCode">이용 코드</label><div class="row"><input id="tbCode" placeholder="TB-XXXX-XXXX" autocomplete="off" aria-describedby="tbMsg"><button type="button" id="tbBtn" style="width:auto;margin-top:0">확인</button></div><p id="tbMsg" class="note" role="status"></p>
+<div id="logBox"></div></section>
+<section><button type="button" class="main" onclick="makeDoc()">TBM 일지 초안 보기 / PDF</button>
+<div class="btns"><button type="button" class="sub" onclick="makeXls()">엑셀로 내려받기 (정식본)</button><button type="button" class="sub" onclick="saveLog()">이 일지 보관 (정식본)</button></div>
+<button type="button" class="sub" onclick="if(confirm('오늘 입력을 모두 지울까요? (보관함은 남습니다)')){localStorage.removeItem(K);location.reload()}">새 일지 시작</button>
+<p class="note">참고: 고용노동부 「작업 전 안전점검회의(TBM) 가이드」(2023.2, 사전 준비 → 실행 → 환류 단계), 위험성평가는 산업안전보건법 제36조. 프로그램이 만든 초안이며 사업장이 검토·확정합니다. 법정 안전보건교육 인정 여부는 이 도구가 판단하지 않습니다.</p></section>
+</main>
+<dialog id="sigDlg" aria-label="서명"><p style="margin:0 0 8px;font-weight:700" id="sigWho">서명</p><canvas id="sigCv" width="1040" height="400"></canvas><div class="btns"><button type="button" class="sub" id="sigClr">지우기</button><button type="button" class="sub" id="sigCancel">취소</button><button type="button" class="main" id="sigOk">저장</button></div></dialog>
+<script>
+const LIB=[
+ [/사다리|고소|지붕|비계|높은|선반|작업대|리프트|2m|개구부/,'추락','높은 곳에서 떨어짐','작업발판·안전난간, 안전대 걸고 작업, 사다리 2인 1조·전도방지'],
+ [/바닥|이동|계단|물기|기름|청소|통로|창고|미화/,'넘어짐','미끄럼·걸림으로 넘어짐','통로 정리, 물기·기름 즉시 제거, 미끄럼방지 안전화'],
+ [/기계|프레스|롤러|컨베이어|절단|가공|밀링|포장기|혼합|분쇄|정비/,'끼임','기계 작동부에 끼임','방호덮개 확인, 정비 전 전원차단·잠금표지(LOTO), 비상정지 위치 공유'],
+ [/절단|칼|커터|그라인더|톱|가위/,'베임','날·공구에 베임','공구 덮개, 베임방지 장갑, 날 교체는 전용공구'],
+ [/지게차|운반|차량|트럭|하역|상차|크레인|호이스트|양중|팔레트/,'부딪힘·깔림','장비에 부딪히거나 화물에 깔림','신호수·작업지휘자 배치, 보행로 분리, 정격하중 준수, 줄걸이 점검'],
+ [/전기|배선|분전반|콘센트|충전|모터|전원/,'감전','충전부 접촉 감전','누전차단기 확인, 정전작업 잠금표지, 절연장갑'],
+ [/용접|화기|가스|인화|용제|도장|LPG|버너|그라인더/,'화재·폭발','불티·인화물로 화재','화기작업 허가, 불티방지포, 인화물 격리, 소화기 비치'],
+ [/화학|세척제|용제|도장|약품|접착|소독|산|알칼리/,'화학물질','유해물질 흡입·접촉','MSDS 확인, 환기·국소배기, 방독마스크·보호장갑'],
+ [/중량|들기|운반|포장|박스|반복|조립|자세|허리|적재/,'근골격계','무리한 힘·반복 동작','보조기구·2인 운반, 허리 펴고 들기, 중간 휴식'],
+ [/더위|고온|여름|폭염|야외|주방|열/,'온열질환','고온에서 열사병 등','물·그늘·휴식, 무더위 시간대 작업 조정'],
+ [/추위|한파|겨울|동절기|결빙|눈/,'한랭·결빙','한파·빙판 미끄럼','방한구, 결빙 구간 모래·염화칼슘, 따뜻한 휴식 장소'],
+ [/분진|먼지|연마|샌딩|목재|분쇄/,'분진','분진 흡입','습식 작업·국소배기, 방진마스크'],
+ [/밀폐|탱크|맨홀|정화조|저장조|피트/,'질식','산소결핍·유해가스','작업 전 산소·가스 측정, 환기, 감시인 배치, 송기마스크'],
+];
+const PPE=['안전모','안전화','안전대','보안경','방진마스크','방독마스크','귀마개','안전장갑','절연장갑','반사조끼'];
+const K='tbm_v1',KL='tbm_log';let S=JSON.parse(localStorage.getItem(K)||'null')||{m:{},hz:[],ppe:[],p:[]};
+const $=id=>document.getElementById(id);const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert('저장 공간이 부족합니다. 보관함의 오래된 일지를 지워 주세요.')}}
+const F=['site','date','time','place','leader','task','desc','one','call','case','absent','q','act'];
+if(!S.m.date){const d=new Date();S.m.date=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+for(const k of F){const el=$('m_'+k);el.value=S.m[k]||'';el.oninput=el.onchange=()=>{S.m[k]=el.value;save()}}
+$('ppe').innerHTML=PPE.map((x,i)=>'<label><input type="checkbox" data-pe="'+i+'" '+(S.ppe.includes(x)?'checked':'')+'>'+x+'</label>').join('');
+document.querySelectorAll('[data-pe]').forEach(el=>el.onchange=()=>{const x=PPE[el.dataset.pe];S.ppe=S.ppe.filter(v=>v!==x);if(el.checked)S.ppe.push(x);save()});
+function suggest(){const txt=(S.m.task||'')+' '+(S.m.desc||'');if(!txt.trim()){$('riskInfo').textContent='먼저 오늘 작업이나 작업 내용을 적어 주세요.';$('m_task').focus();return}
+const got=LIB.filter(l=>l[0].test(txt));for(const l of (got.length?got:LIB.slice(1,2)))if(!S.hz.find(h=>h.k===l[1]))S.hz.push({k:l[1],d:l[2],m:l[3],on:true});
+$('riskInfo').textContent=got.length?'추천 '+got.length+'건을 넣었습니다. 맞는 것만 남기세요.':'맞는 추천이 없어 기본 항목을 넣었습니다. 직접 고쳐 주세요.';save();render();try{new Image().src='https://hits.sh/pefp96-web.github.io/sobang-docs/tbm-suggest.svg?t='+Date.now()}catch(e){}}
+function loadRisk(){let R=null;try{R=JSON.parse(localStorage.getItem('risk_v1')||'null')}catch(e){}
+const list=R?R.t.flatMap(t=>t.hz.filter(h=>h.on).map(h=>({k:h.k,d:(t.name?t.name+' - ':'')+h.d,m:h.m,on:true}))):[];
+if(!list.length){$('riskInfo').innerHTML='이 기기에 저장된 위험성평가가 없습니다. <a href="risk.html">위험성평가 초안</a>에서 먼저 만들면 여기로 불러올 수 있습니다.';return}
+let n=0;for(const h of list)if(!S.hz.find(x=>x.k===h.k&&x.d===h.d)){S.hz.push(h);n++}$('riskInfo').textContent='위험성평가에서 '+n+'건을 불러왔습니다.';save();render()}
+function addHz(){S.hz.push({k:'',d:'',m:'',on:true});save();render()}
+function addP(){S.p.push({n:'',j:'',h:'이상 없음',s:''});save();renderP()}
+function render(){$('hz').innerHTML=S.hz.map((h,i)=>'<div class="item"><div class="hz"><input type="checkbox" aria-label="전달 항목 선택" data-on="'+i+'" '+(h.on?'checked':'')+'><span><label for="hk'+i+'" style="margin:0 0 4px">위험요인</label><input id="hk'+i+'" data-hz="'+i+',k" value="'+esc(h.k)+'" placeholder="예: 추락"><input data-hz="'+i+',d" value="'+esc(h.d)+'" aria-label="위험 설명" placeholder="어떻게 다치나" style="margin-top:6px"><label for="hm'+i+'" style="margin:8px 0 4px">대책</label><textarea id="hm'+i+'" data-hz="'+i+',m" style="min-height:60px">'+esc(h.m)+'</textarea></span></div><button type="button" class="sub" style="color:#B91C1C" onclick="S.hz.splice('+i+',1);save();render()">이 항목 삭제</button></div>').join('')||'<p class="note">아직 항목이 없습니다. 위에서 불러오기나 추천을 누르세요.</p>';
+document.querySelectorAll('[data-on]').forEach(el=>el.onchange=()=>{S.hz[el.dataset.on].on=el.checked;save()});
+document.querySelectorAll('[data-hz]').forEach(el=>el.oninput=()=>{const[a,b]=el.dataset.hz.split(',');S.hz[a][b]=el.value;save()})}
+function renderP(){$('pp').innerHTML=S.p.map((p,i)=>'<div class="item pp"><div><label for="pn'+i+'" style="margin:0 0 4px">이름</label><input id="pn'+i+'" data-p="'+i+',n" value="'+esc(p.n)+'"></div><div><label for="pj'+i+'" style="margin:0 0 4px">직종·소속</label><input id="pj'+i+'" data-p="'+i+',j" value="'+esc(p.j)+'"></div><div><label for="ph'+i+'" style="margin:0 0 4px">건강상태(본인 답)</label><select id="ph'+i+'" data-p="'+i+',h">'+['이상 없음','이상 있음(리더 확인)'].map(o=>'<option '+(p.h===o?'selected':'')+'>'+o+'</option>').join('')+'</select></div><div><span style="display:block;font-weight:600;margin:0 0 4px">서명</span><div class="sig">'+(p.s?'<img alt="'+esc(p.n)+' 서명" src="'+p.s+'">':'<button type="button" class="sub" style="margin:0;width:100%" onclick="sign('+i+')">서명하기</button>')+'</div></div><div class="full"><button type="button" class="sub" style="color:#B91C1C;margin:0" onclick="S.p.splice('+i+',1);save();renderP()">이 참석자 삭제</button></div></div>').join('');
+document.querySelectorAll('[data-p]').forEach(el=>el.oninput=el.onchange=()=>{const[a,b]=el.dataset.p.split(',');S.p[a][b]=el.value;save()})}
+const cv=$('sigCv'),cx=cv.getContext('2d');let drawing=false,who=-1;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+cv.onpointerdown=e=>{drawing=true;cv.setPointerCapture(e.pointerId);cx.beginPath();cx.moveTo(...pos(e))};
+cv.onpointermove=e=>{if(!drawing)return;cx.lineWidth=6;cx.lineCap='round';cx.strokeStyle='#0F172A';cx.lineTo(...pos(e));cx.stroke()};
+cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+function sign(i){if(!window.__tbPro){alert('화면 서명은 정식본 기능입니다. 무료본은 인쇄한 일지 서명 칸에 직접 서명하세요.');$('tbBox').scrollIntoView();return}who=i;cx.clearRect(0,0,cv.width,cv.height);$('sigWho').textContent=(S.p[i].n||'참석자')+' 서명';$('sigDlg').showModal()}
+$('sigClr').onclick=()=>cx.clearRect(0,0,cv.width,cv.height);$('sigCancel').onclick=()=>$('sigDlg').close();
+$('sigOk').onclick=()=>{const c=document.createElement('canvas');c.width=260;c.height=100;c.getContext('2d').drawImage(cv,0,0,260,100);S.p[who].s=c.toDataURL('image/png');save();$('sigDlg').close();renderP()};
+function rowsHz(){return S.hz.filter(h=>h.on&&(h.k||h.d||h.m))}
+function makeDoc(){try{new Image().src='https://hits.sh/pefp96-web.github.io/sobang-docs/tbm-pdf.svg?t='+Date.now()}catch(e){}
+const m=S.m;const hz=rowsHz().map((h,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+esc(h.k)+(h.d?': '+esc(h.d):'')+'</td><td>'+esc(h.m)+'</td></tr>').join('')||'<tr><td colspan="3" class="c">전달 항목 없음</td></tr>';
+let pr=S.p.map((p,i)=>'<tr><td class="c">'+(i+1)+'</td><td>'+esc(p.j)+'</td><td>'+esc(p.n)+'</td><td class="c">'+esc(p.h)+'</td><td class="c" style="height:34px">'+(window.__tbPro&&p.s?'<img src="'+p.s+'" style="height:30px">':'')+'</td></tr>').join('');for(let i=S.p.length;i<Math.max(10,S.p.length);i++)pr+='<tr><td class="c">'+(i+1)+'</td><td></td><td></td><td></td><td style="height:30px"></td></tr>';
+const html='<!doctype html><html><head><meta charset="utf-8"><title>TBM 일지 '+esc(m.date)+'</title><style>@page{size:A4;margin:12mm}body{font-family:"Malgun Gothic",sans-serif;font-size:10pt}.wm{position:fixed;top:42%;left:0;width:100%;text-align:center;font-size:44pt;color:rgba(200,0,0,.13);transform:rotate(-18deg);font-weight:bold}.draft{border:2px solid #c00;color:#c00;padding:4px 8px;font-weight:bold;font-size:9pt}h1{text-align:center;font-size:16pt;margin:8px 0}table{width:100%;border-collapse:collapse;margin-bottom:8px}th,td{border:1px solid #333;padding:4px 6px;vertical-align:top}th{background:#eee;text-align:left}.c{text-align:center}.f{font-size:8pt;color:#444}</style></head><body><div class="draft">초안 · 프로그램으로 만든 기록입니다. TBM 리더와 작업자가 확인 후 확정하세요.</div>'+(window.__tbPro?'':'<div class="wm">무료 체험본 · 안전관리자노트</div>')+'<h1>작업 전 안전점검회의(TBM) 일지</h1>'+
+'<table><tr><th style="width:16%">사업장·현장</th><td colspan="3">'+esc(m.site)+'</td></tr><tr><th>일시</th><td>'+esc(m.date)+' '+esc(m.time)+'</td><th style="width:16%">장소</th><td>'+esc(m.place)+'</td></tr><tr><th>TBM 리더</th><td>'+esc(m.leader)+'</td><th>참석 인원</th><td>'+S.p.filter(p=>p.n).length+'명</td></tr><tr><th>오늘 작업</th><td colspan="3">'+esc(m.task)+'<br>'+esc(m.desc)+'</td></tr><tr><th>필요 보호구</th><td colspan="3">'+esc(S.ppe.join(', '))+'</td></tr></table>'+
+'<table><tr><th style="width:6%">번호</th><th>위험요인</th><th>대책(안전 작업 방법)</th></tr>'+hz+'</table>'+
+'<table><tr><th style="width:16%">중점 위험요인</th><td>'+esc(m.one)+'</td></tr><tr><th>복창 구호</th><td>'+esc(m.call)+'</td></tr><tr><th>사고·아차사고 사례</th><td>'+esc(m.case)+'</td></tr><tr><th>비상 시 행동</th><td>멈춘다 → 확인한다 → 평가한다 → 관리한다(리더에게 알림)</td></tr></table>'+
+'<table><tr><th style="width:6%">번호</th><th>직종·소속</th><th>이름</th><th style="width:18%">건강상태(본인 답)</th><th style="width:20%">서명</th></tr>'+pr+'</table>'+
+'<table><tr><th style="width:16%">불참자 전달</th><td>'+esc(m.absent)+'</td></tr><tr><th>질문·제안</th><td>'+esc(m.q)+'</td></tr><tr><th>조치·피드백</th><td>'+esc(m.act)+'</td></tr></table>'+
+'<p class="f">참고: 고용노동부 「작업 전 안전점검회의(TBM) 가이드」(2023.2). 위험성평가 결과(산업안전보건법 제36조)를 전달하는 기록 초안입니다. 법정 교육 인정 여부는 판단하지 않습니다.</p><p style="text-align:right">TBM 리더: ____________ (서명)</p><script>setTimeout(()=>print(),400)<\/script></body></html>';
+const w=window.open('','_blank');if(!w){location.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));return}w.document.open();w.document.write(html);w.document.close()}
+function makeXls(){if(!window.__tbPro){alert('엑셀 내려받기는 정식본 기능입니다.');$('tbBox').scrollIntoView();return}
+const m=S.m;const hz=rowsHz().map((h,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(h.k)+': '+esc(h.d)+'</td><td>'+esc(h.m)+'</td></tr>').join('');const pr=S.p.map((p,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(p.j)+'</td><td>'+esc(p.n)+'</td><td>'+esc(p.h)+'</td></tr>').join('');
+const x='<html><head><meta charset="utf-8"></head><body><table border="1"><tr><td colspan="4"><b>TBM 일지(초안) - 프로그램 초안, 현장 확인 후 확정</b></td></tr><tr><td>사업장</td><td>'+esc(m.site)+'</td><td>일시</td><td>'+esc(m.date)+' '+esc(m.time)+'</td></tr><tr><td>장소</td><td>'+esc(m.place)+'</td><td>TBM 리더</td><td>'+esc(m.leader)+'</td></tr><tr><td>오늘 작업</td><td colspan="3">'+esc(m.task)+' / '+esc(m.desc)+'</td></tr><tr><td>보호구</td><td colspan="3">'+esc(S.ppe.join(', '))+'</td></tr><tr><th>번호</th><th>위험요인</th><th colspan="2">대책</th></tr>'+hz.replace(/<\/td><\/tr>/g,'</td><td></td></tr>')+'<tr><td>중점</td><td colspan="3">'+esc(m.one)+'</td></tr><tr><th>번호</th><th>직종</th><th>이름</th><th>건강상태</th></tr>'+pr+'<tr><td>질문·제안</td><td colspan="3">'+esc(m.q)+'</td></tr><tr><td>조치</td><td colspan="3">'+esc(m.act)+'</td></tr></table></body></html>';
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+x],{type:'application/vnd.ms-excel'}));a.download='TBM일지_'+(m.date||'')+'.xls';document.body.appendChild(a);a.click();a.remove()}
+function logs(){try{return JSON.parse(localStorage.getItem(KL)||'[]')}catch(e){return[]}}
+function saveLog(){if(!window.__tbPro){alert('일지 보관함은 정식본 기능입니다.');$('tbBox').scrollIntoView();return}const L=logs().filter(x=>!(x.m.date===S.m.date&&x.m.task===S.m.task));L.unshift(JSON.parse(JSON.stringify(S)));try{localStorage.setItem(KL,JSON.stringify(L.slice(0,120)))}catch(e){alert('저장 공간이 부족합니다.');return}renderLog();$('tbMsg').textContent='보관했습니다('+S.m.date+').'}
+function renderLog(){if(!window.__tbPro){$('logBox').innerHTML='';return}const L=logs();$('logBox').innerHTML=L.length?'<h2 style="margin-top:12px">일지 보관함 ('+L.length+'건)</h2>'+L.map((x,i)=>'<button type="button" class="sub" onclick="openLog('+i+')">'+esc(x.m.date)+' · '+esc(x.m.task||'작업 미기재')+' 불러오기</button>').join(''):'<p class="note">보관한 일지가 없습니다.</p>'}
+function openLog(i){if(!confirm('지금 입력을 이 일지로 바꿀까요?'))return;S=logs()[i];save();location.reload()}
+render();renderP();if(!S.p.length)addP();
+try{new Image().src='https://hits.sh/pefp96-web.github.io/sobang-docs/tbm-visit.svg?t='+Date.now()}catch(e){}
+(function(){const H=["237e3d1b4257877fbe0ce907cb655f0bcb04976c3a97ca4aad10b87a08db380e","6c0ce37c3458e8adac3166cd8c70d946bcc95d8ef86b4b235b878800ee4d0a95","2a7789f72f4cf7fe84d99c7e66e664652824a50eb8d004ce0facc7c63958df1a","e6d99fc18b28e8d3cbf002023f98cb945803c9769d09985a609b4e940a7572db","f1ea3a4cdcb322ccc500013457e932d1c16beffe0b8f2b58cf82c2fcf3c68c11","aa09cbd3cea829f3eaea9a181f53d68dd9b70053b479092a0d634c590995f301","2c34b119202e946ce47c92fa1f718097b79b3764b7f9a9ef1c71b0b55b7a8822","26d7e9ca3490000b3092fe46c7e6c97a536ccb2eb39fc2eead5163b27679c7e4","ad8dce2d04c9a660d7d00b841fe8a122fb2a32b3cc59d0f2a539525215976e58","2464c035f302d5279f3de652c0ab99480ee5bf655eafb7842c83b228d6bd9ff9","3f2922af94481e9ce04613d3a22f5734bdb836f021941bd3e03a9f1a81a7fd74","466882a3be82c876b746d13d7106cf12e3ff5e2611fab4d953e1d30498b3953e","2fd55af27785b3bcb8d18ddb2f04e99ea2c8e03377f87d634a7777feed06224f","da3acb159e09dd9ad958ead96e7330730d0dbe4df82ff2c541542c2154ccb29b","b62c2e11a9741b55ec042a1c460aade5fec7a4bf64b16f6ed2554c58815ef21d","e8d89298158d205b65d027c725ad69abdcb98cfc7347d0313f3e38b5adaa1454","7b397f587d104d097972a50340971c8fd06ee9e4c849ca922ae1646e09cd4f47","c99fe84e226b11487d8bde9ef4d1709b65dbe60b524bf061523454254f53c775","65037403bfbf4f876d0e51989c6643093989be1b513d11539437a2455c96503d","11a9b80488b2be8d2a96ba7fabd256fac9f51d4987f2ea60d2b4fd5c77427d69","80dcbad389955462f874d61e7dabc7edc3f7f3f019ad86940433da66eac5a6db","9aea57d16d42eede354c27d211310bec7f8efcaad3e4b78bd8d1a143f8882a81","3f516edaf1be43eb874b56dc052a8c792400ac6c57520594c648dd8459b3d375","898dc901676e31d15afba435a001c7f0c3908c12b0cd0b59c0fec3423cdad705","48d19e34d0b81d8d9f9522c514495e3e0360ef394cd56374df2d91dd7ff7dd4e","37ef8473ca9ecf795eb9445c7b60aa5a4adf5b7b9f54ade9b4cfeff10c8eb349","78d59cec545bcb30aea9dde00303a9fbe6856e950255049a4334024cbb6be182","1403297469cbbaa3fc5ee518cb49d6a34ad797da4111debdc66af1e122637478","7daa4caeb3348944188e50baf73aa8afc874ba2870141d82b225aa894291a649","c3a3c852e637f8f2d9d464adae5cd221d0291904ddfd16a364a9afed4fd035d6","de2d32c447f44ad5c813c1cf4ca4eb5b6a4f5931b1b1f7ae44f572ae79f7464e"],K2='tbmPro',m=$('tbMsg'),inp=$('tbCode');
+async function h(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tb26|'+s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function on(){window.__tbPro=true;m.style.color='#15803D';m.textContent='정식본 사용 중(워터마크 없음 · 화면 서명 · 엑셀 · 보관함)';inp.parentNode.style.display='none';document.querySelector('label[for=tbCode]').style.display='none';renderLog()}
+async function chk(c,quiet){c=(c||'').trim().toUpperCase();if(!c){if(!quiet){m.style.color='#B91C1C';m.textContent='코드를 입력해 주세요'}return}if(H.includes(await h(c))){localStorage.setItem(K2,c);on()}else if(!quiet){m.style.color='#B91C1C';m.textContent='코드를 다시 확인해 주세요(예: TB-AB12-CD34)'}}
+$('tbBtn').onclick=()=>chk(inp.value);inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chk(inp.value)}});
+chk(new URLSearchParams(location.search).get('code')||localStorage.getItem(K2),true)})();
+</script></body></html>
